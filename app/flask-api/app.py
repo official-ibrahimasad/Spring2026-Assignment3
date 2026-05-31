@@ -6,7 +6,6 @@ import time
 app = Flask(__name__)
 
 def get_db_connection():
-    """Create database connection using environment variables."""
     max_retries = 30
     for i in range(max_retries):
         try:
@@ -24,7 +23,6 @@ def get_db_connection():
                 raise
 
 def init_db():
-    """Initialize the database table."""
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute('''
@@ -41,30 +39,25 @@ def init_db():
 
 @app.route('/health', methods=['GET'])
 def health():
-    """Health check endpoint."""
     return jsonify({'status': 'healthy', 'service': 'flask-api'}), 200
 
 @app.route('/api/items', methods=['GET'])
 def get_items():
-    """Get all items."""
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
     cursor.execute('SELECT * FROM items ORDER BY created_at DESC')
     items = cursor.fetchall()
     cursor.close()
     conn.close()
-    # Convert datetime objects to strings
     for item in items:
         item['created_at'] = item['created_at'].strftime('%Y-%m-%d %H:%M:%S')
     return jsonify(items), 200
 
 @app.route('/api/items', methods=['POST'])
 def create_item():
-    """Create a new item."""
     data = request.get_json()
     if not data or 'name' not in data:
         return jsonify({'error': 'Name is required'}), 400
-
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
@@ -79,7 +72,6 @@ def create_item():
 
 @app.route('/api/items/<int:item_id>', methods=['DELETE'])
 def delete_item(item_id):
-    """Delete an item."""
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute('DELETE FROM items WHERE id = %s', (item_id,))
